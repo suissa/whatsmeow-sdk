@@ -138,9 +138,12 @@ export class InstanceModule {
    * @param instanceName - Instance name
    */
   async isConnected(instanceName?: string): Promise<boolean> {
-    const state = await this.connectionState({
-      instanceName: instanceName || this.defaultInstance,
-    });
+    const instance = instanceName || this.defaultInstance;
+    if (!instance) {
+      throw new Error('No instance specified');
+    }
+    
+    const state = await this.connectionState({ instanceName: instance });
     return state.status === InstanceStatus.CONNECTED;
   }
 
@@ -154,6 +157,10 @@ export class InstanceModule {
     timeout: number = 60000
   ): Promise<void> {
     const instance = instanceName || this.defaultInstance;
+    if (!instance) {
+      throw new Error('No instance specified');
+    }
+    
     const startTime = Date.now();
 
     while (Date.now() - startTime < timeout) {
