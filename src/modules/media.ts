@@ -33,21 +33,8 @@ export class MediaModule {
     override?: InstanceOverride
   ): Promise<MediaUploadResult> {
     const instance = override?.instance || this.defaultInstance;
-    const formData = new FormData();
 
-    // Convert file to appropriate format
-    if (typeof file === 'string') {
-      // Base64 or URL
-      formData.append('file', file);
-    } else {
-      // Buffer
-      const blob = new Blob([file]);
-      formData.append('file', blob);
-    }
-
-    formData.append('mediaType', mediaType);
-
-    return this.http.post('/media/upload', formData, { instance });
+    return this.http.post('/media/upload', { file, mediaType }, { instance });
   }
 
   /**

@@ -6,8 +6,8 @@ ensure("Módulo de Mídia", () => {
   const mediaModule = new MediaModule(http as any, "test-instance");
 
   verify("Upload de imagem via base64", async () => {
-    const mockResult = { 
-      url: "https://media.com/img123", 
+    const mockResult = {
+      url: "https://media.com/img123",
       mediaId: "img123",
       mediaKey: "key",
       directPath: "/path",
@@ -20,9 +20,8 @@ ensure("Módulo de Mídia", () => {
     const result = await mediaModule.uploadImage("base64data");
 
     that(result).is(mockResult);
-    // Nota: O teste do FormData pode variar dependendo da implementação do mock, 
-    // mas aqui validamos que o endpoint e a instância estão corretos.
-    that(http.post).toHaveBeenCalledWith("/media/upload", expect.any(Object), { instance: "test-instance" });
+    // Valida que o endpoint foi chamado com FormData e mediaType correto
+    that(http.post).calledWith("/media/upload", { file: "base64data", mediaType: MediaType.IMAGE }, { instance: "test-instance" });
   });
 
   verify("Download de mídia como base64", async () => {
