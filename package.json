@@ -1,39 +1,13 @@
 {
   "name": "whatsmeow-sdk",
   "version": "0.1.0",
-  "description": "TypeScript SDK for whatsmeow - WhatsApp Web multidevice API",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/suissa/whatsmeow-sdk"
+  },
   "main": "dist/index.js",
   "module": "dist/index.mjs",
-  "types": "dist/index.d.ts",
-  "public": true,
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
-    "lint": "eslint src --ext .ts",
-    "test": "vitest",
-    "prepublishOnly": "npm run build"
-  },
-  "keywords": [
-    "whatsapp",
-    "whatsmeow",
-    "sdk",
-    "typescript",
-    "api",
-    "chat",
-    "messaging"
-  ],
-  "author": "",
-  "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.10.0",
     "tsup": "^8.0.1",
@@ -43,19 +17,41 @@
     "@typescript-eslint/parser": "^6.13.0",
     "vitest": "^1.0.4"
   },
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/suissa/whatsmeow-sdk"
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
   },
   "bugs": {
     "url": "https://github.com/suissa/whatsmeow-sdk/issues"
   },
+  "description": "TypeScript SDK for whatsmeow - WhatsApp Web multidevice API",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist"
+  ],
   "homepage": "https://github.com/suissa/whatsmeow-sdk#readme",
-  "dependencies": {
-    "@purecore/one-proof-4-all": "./packages/tests2dialects",
-    "@purecore/one-proof-4-all": "file:./packages/tests2dialects"
-  }
+  "keywords": [
+    "whatsapp",
+    "whatsmeow",
+    "sdk",
+    "typescript",
+    "api",
+    "chat",
+    "messaging"
+  ],
+  "license": "MIT",
+  "public": true,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "types": "dist/index.d.ts"
 }

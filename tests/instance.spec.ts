@@ -1,4 +1,4 @@
-import { ensure, verify, that, stub } from "@purecore/one-proof-4-all";
+import { ensure, verify, that, stub } from "../packages/tests2dialects/src/index.js";
 import { InstanceModule } from "../src/modules/instance";
 import { InstanceStatus } from "../src/types";
 
@@ -13,11 +13,11 @@ ensure("Módulo de Instância", () => {
       owner: "user123"
     };
 
-    http.forceReturn({ instance: mockInstance });
+    http.post.forceReturn({ instance: mockInstance });
 
     const result = await instanceModule.create({
-      name: "test-instance",
-      owner: "user123"
+      instanceName: "test-instance",
+      token: "token123"
     });
 
     that(result.name).is("test-instance");
@@ -27,7 +27,7 @@ ensure("Módulo de Instância", () => {
   verify("Verificação de conexão retorna true quando conectada", async () => {
     instanceModule.setAsDefault("test-instance");
     
-    http.forceReturn({ status: InstanceStatus.CONNECTED });
+    http.get.forceReturn({ status: InstanceStatus.CONNECTED });
 
     const isConnected = await instanceModule.isConnected();
     
@@ -35,7 +35,7 @@ ensure("Módulo de Instância", () => {
   });
 
   verify("Exclusão de instância chama o endpoint correto", async () => {
-    http.forceReturn({ message: "Instance deleted" });
+    http.delete.forceReturn({ message: "Instance deleted" });
 
     await instanceModule.delete({ instanceName: "test-instance" });
 
