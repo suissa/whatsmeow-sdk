@@ -36,7 +36,14 @@ ensure("Módulo de Perfil", () => {
   });
 
   verify("Busca de configurações de privacidade", async () => {
-    const mockSettings = { last: PrivacySettingValue.ALL, status: PrivacySettingValue.CONTACTS };
+    const mockSettings = { 
+      last: PrivacySettingValue.ALL, 
+      status: PrivacySettingValue.CONTACTS,
+      profile: PrivacySettingValue.ALL,
+      readreceipts: PrivacySettingValue.ALL,
+      groupadd: PrivacySettingValue.ALL,
+      calladd: PrivacySettingValue.ALL
+    };
     http.get.forceReturn(mockSettings);
 
     const result = await profileModule.fetchPrivacySettings();

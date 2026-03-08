@@ -6,7 +6,15 @@ ensure("Módulo de Mídia", () => {
   const mediaModule = new MediaModule(http as any, "test-instance");
 
   verify("Upload de imagem via base64", async () => {
-    const mockResult = { url: "https://media.com/img123", mediaId: "img123" };
+    const mockResult = { 
+      url: "https://media.com/img123", 
+      mediaId: "img123",
+      mediaKey: "key",
+      directPath: "/path",
+      fileSha256: "sha",
+      fileLength: 100,
+      mimetype: "image/jpeg"
+    };
     http.post.forceReturn(mockResult);
 
     const result = await mediaModule.uploadImage("base64data");

@@ -6,7 +6,7 @@ ensure("Módulo de Grupos", () => {
   const groupsModule = new GroupsModule(http as any, "test-instance");
 
   verify("Criação de grupo", async () => {
-    const mockGroup = { id: "group123@g.us", subject: "Test Group" };
+    const mockGroup = { id: "group123@g.us", subject: "Test Group", participants: [] };
     http.post.forceReturn(mockGroup);
 
     const result = await groupsModule.create({
@@ -22,7 +22,7 @@ ensure("Módulo de Grupos", () => {
   });
 
   verify("Busca de todos os grupos", async () => {
-    const mockGroups = [{ id: "group123@g.us", subject: "Test Group" }];
+    const mockGroups = [{ id: "group123@g.us", subject: "Test Group", participants: [] }];
     http.get.forceReturn(mockGroups);
 
     const result = await groupsModule.findAll(true);
