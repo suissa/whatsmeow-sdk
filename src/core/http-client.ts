@@ -1,4 +1,5 @@
-import { WhatsMeowClientConfig, WhatsMeowError, ErrorCode } from '../types';
+import { WhatsMeowClientConfig, WhatsMeowError, ErrorCode, InstanceOverride } from '../types';
+import { request2http, asUrl, asMethod } from '../../packages/request2http/src/index.js';
 
 /**
  * HTTP Client for making API requests
@@ -8,6 +9,7 @@ export class HttpClient {
   private apiKey?: string;
   private timeout: number;
   private defaultHeaders: Record<string, string> = {};
+  private autoHeal: boolean = true;
 
   constructor(config: WhatsMeowClientConfig) {
     this.baseUrl = config.serverUrl.replace(/\/$/, '');
@@ -28,8 +30,9 @@ export class HttpClient {
     endpoint: string,
     params?: Record<string, any>
   ): Promise<T> {
-    const url = this.buildUrl(endpoint, params);
-    return this.request<T>(url, 'GET');
+    const { responseType, ...queryParams } = params || {};
+    const url = this.buildUrl(endpoint, queryParams);
+    return this.request<T>(url, 'GET', undefined, { responseType });
   }
 
   /**
@@ -40,8 +43,9 @@ export class HttpClient {
     data?: any,
     params?: Record<string, any>
   ): Promise<T> {
-    const url = this.buildUrl(endpoint, params);
-    return this.request<T>(url, 'POST', data);
+    const { responseType, ...queryParams } = params || {};
+    const url = this.buildUrl(endpoint, queryParams);
+    return this.request<T>(url, 'POST', data, { responseType });
   }
 
   /**
@@ -52,8 +56,9 @@ export class HttpClient {
     data?: any,
     params?: Record<string, any>
   ): Promise<T> {
-    const url = this.buildUrl(endpoint, params);
-    return this.request<T>(url, 'PUT', data);
+    const { responseType, ...queryParams } = params || {};
+    const url = this.buildUrl(endpoint, queryParams);
+    return this.request<T>(url, 'PUT', data, { responseType });
   }
 
   /**
@@ -64,8 +69,9 @@ export class HttpClient {
     data?: any,
     params?: Record<string, any>
   ): Promise<T> {
-    const url = this.buildUrl(endpoint, params);
-    return this.request<T>(url, 'PATCH', data);
+    const { responseType, ...queryParams } = params || {};
+    const url = this.buildUrl(endpoint, queryParams);
+    return this.request<T>(url, 'PATCH', data, { responseType });
   }
 
   /**
@@ -75,8 +81,9 @@ export class HttpClient {
     endpoint: string,
     params?: Record<string, any>
   ): Promise<T> {
-    const url = this.buildUrl(endpoint, params);
-    return this.request<T>(url, 'DELETE');
+    const { responseType, ...queryParams } = params || {};
+    const url = this.buildUrl(endpoint, queryParams);
+    return this.request<T>(url, 'DELETE', undefined, { responseType });
   }
 
   /**
@@ -105,62 +112,29 @@ export class HttpClient {
   private async request<T = any>(
     url: string,
     method: string,
-    data?: any
+    data?: any,
+    options?: any
   ): Promise<T> {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
     try {
-      const options: RequestInit = {
-        method,
+      const response = await request2http<T>({
+        url: asUrl(url),
+        method: asMethod(method),
         headers: { ...this.defaultHeaders },
-        signal: controller.signal,
-      };
+        data,
+        timeout: this.timeout,
+        autoHeal: this.autoHeal,
+        responseType: options?.responseType || 'json',
+      });
 
-      if (data !== undefined) {
-        if (data instanceof FormData) {
-          // Don't set Content-Type for FormData (browser will set it with boundary)
-          const headers = new Headers(options.headers as HeadersInit);
-          headers.delete('Content-Type');
-          options.headers = headers;
-          options.body = data;
-        } else {
-          options.body = JSON.stringify(data);
-        }
-      }
-
-      const response = await fetch(url, options);
-
-      clearTimeout(timeoutId);
-
-      if (!response.ok) {
-        throw await this.createError(response);
-      }
-
-      // Handle arraybuffer response
-      const contentType = response.headers.get('content-type');
-      if (contentType?.includes('application/octet-stream')) {
-        return (await response.arrayBuffer()) as unknown as T;
-      }
-
-      // Handle JSON response
-      if (contentType?.includes('application/json')) {
-        const json = await response.json();
-        return json as T;
-      }
-
-      // Handle text response
-      const text = await response.text();
-      return text as unknown as T;
-    } catch (error) {
-      clearTimeout(timeoutId);
-
-      if (error instanceof WhatsMeowError) {
-        throw error;
+      return response.data;
+    } catch (error: any) {
+      if (error.status) {
+        // request2http throws an error with status if available
+        throw await this.createErrorFromResponse(error);
       }
 
       if (error instanceof Error) {
-        if (error.name === 'AbortError') {
+        if (error.name === 'AbortError' || error.message?.includes('timeout')) {
           throw new WhatsMeowError(
             ErrorCode.RATE_LIMITED,
             'Request timeout',
@@ -184,23 +158,13 @@ export class HttpClient {
   }
 
   /**
-   * Create error from response
+   * Create error from request2http error response
    */
-  private async createError(response: Response): Promise<WhatsMeowError> {
-    let errorData: any = {};
-
-    try {
-      const contentType = response.headers.get('content-type');
-      if (contentType?.includes('application/json')) {
-        errorData = await response.json();
-      }
-    } catch {
-      // Ignore parsing errors
-    }
-
-    const status = response.status;
+  private async createErrorFromResponse(error: any): Promise<WhatsMeowError> {
+    const status = error.status;
     let code = ErrorCode.UNKNOWN;
-    let message = errorData.message || `HTTP ${status}: ${response.statusText}`;
+    const errorData = error.data || {};
+    const message = errorData.message || error.message || `HTTP ${status}`;
 
     if (status === 401 || status === 403) {
       code = ErrorCode.AUTHENTICATION_FAILED;
@@ -216,6 +180,13 @@ export class HttpClient {
       status,
       ...errorData,
     });
+  }
+
+  /**
+   * Enable/Disable auto-healing
+   */
+  setAutoHeal(enabled: boolean): void {
+    this.autoHeal = enabled;
   }
 
   /**
