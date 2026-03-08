@@ -8,8 +8,7 @@
  */
 
 // Main client
-export { WhatsMeowClient } from './core/client';
-export default WhatsMeowClient;
+export { WhatsMeowClient, default } from './core/client';
 
 // HTTP Client
 export { HttpClient } from './core/http-client';
