@@ -1,0 +1,57 @@
+{
+  "name": "whatsmeow-sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for whatsmeow - WhatsApp Web multidevice API",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "public": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "whatsapp",
+    "whatsmeow",
+    "sdk",
+    "typescript",
+    "api",
+    "chat",
+    "messaging"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "tsup": "^8.0.1",
+    "typescript": "^5.3.2",
+    "eslint": "^8.55.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "vitest": "^1.0.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/suissa/whatsmeow-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/suissa/whatsmeow-sdk/issues"
+  },
+  "homepage": "https://github.com/suissa/whatsmeow-sdk#readme"
+}
