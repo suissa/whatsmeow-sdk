@@ -468,6 +468,21 @@ npm run lint
 npm test
 ```
 
+## 🧪 Poliglot Testing
+
+Este SDK utiliza um sistema de testes poliglota inovador através da biblioteca local `packages/tests2dialects`. 
+
+Confira a documentação detalhada na pasta `tests/`:
+- [Aprenda sobre Testes Poliglotas](tests/README.md)
+- [Relatórios de Execução](reports/)
+
+Para rodar os testes:
+```bash
+bun testall tests/*.spec.ts
+```
+
+---
+
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
