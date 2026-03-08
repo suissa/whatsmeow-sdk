@@ -8,7 +8,7 @@ Esta pasta contém as especificações de comportamento (testes) do SDK, utiliza
 
 ## 📑 Post do Blog Técnico: Construindo Testes Poliglotas Antifrágeis
 
-No desenvolvimento do **WhatsMeow TS SDK**, decidimos adotar uma abordagem de testes que fosse além do tradicional `describe/it` do Jest. Utilizamos a nossa biblioteca local **`tests2dialects`**, que permite escrever testes em múltiplos "dialetos" dependendo da necessidade do módulo.
+No desenvolvimento do **WhatsMeow SDK**, decidimos adotar uma abordagem de testes que fosse além do tradicional `describe/it` do Jest. Utilizamos a nossa biblioteca local **`tests2dialects`**, que permite escrever testes em múltiplos "dialetos" dependendo da necessidade do módulo.
 
 ### Como foi feito?
 

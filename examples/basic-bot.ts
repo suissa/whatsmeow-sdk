@@ -60,7 +60,7 @@ async function main() {
     // Example: Send a message
     // await client.messages.sendText({
     //   number: '5511999999999',
-    //   text: 'Hello from WhatsMeow TS SDK! 🤖',
+    //   text: 'Hello from WhatsMeow SDK! 🤖',
     // });
 
     // Example: Send an image
